@@ -1,0 +1,92 @@
+name: Build QuotaLens Lite
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            runner: windows-2025
+            packages: |
+              out/QuotaLens-Lite-*-Windows-x64.exe
+              out/QuotaLens-Lite-*-Windows-x64-portable.zip
+          - platform: macos
+            runner: macos-15
+            packages: out/QuotaLens-Lite-*-macOS-universal.dmg
+    env:
+      CGO_ENABLED: '0'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check preinstalled tools
+        id: tools
+        run: |
+          node -e 'if (Number(process.versions.node.split(".")[0]) < 20) throw Error("Node 20+ required")'
+          if ! go version | grep -Eq ' go1\.(2[5-9]|[3-9][0-9])[. ]'; then
+            echo 'setupgo=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: steps.tools.outputs.setupgo == 'true'
+        with:
+          go-version-file: core/go.mod
+          cache: false
+
+      - name: Test pricing and build the offline page
+        run: |
+          node --test tests/ledger.test.cjs
+          node build-ui.cjs
+      - name: Verify and test the scanner
+        working-directory: core
+        run: |
+          go version
+          go mod download
+          go mod verify
+          go test ./...
+
+      - name: Build Windows scanner
+        if: runner.os == 'Windows'
+        working-directory: core
+        run: GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags='-s -w' -o ../out/meter.exe .
+      - name: Package and test Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: pwsh -NoProfile -File windows/build.ps1 -Test
+
+      - name: Build Apple Silicon and Intel scanners
+        if: runner.os == 'macOS'
+        working-directory: core
+        run: |
+          for arch in arm64 amd64; do
+            GOARCH="$arch" go build -trimpath -buildvcs=false -ldflags='-s -w' -o "../out/meter-darwin-$arch" .
+          done
+      - name: Package and test macOS
+        if: runner.os == 'macOS'
+        run: |
+          bash mac/build.sh
+          bash mac/test.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.platform }}
+          path: ${{ matrix.packages }}
+          if-no-files-found: error
+          compression-level: 0
