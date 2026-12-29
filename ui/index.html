@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<title>QuotaLens Lite</title>
+<style>/* THEME */</style>
+</head>
+<body data-state="loading">
+<header><div class="wrap row">
+  <div class="brand"><svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true">
+    <rect width="40" height="40" rx="11" fill="#15332e"/>
+    <circle cx="18.5" cy="18.5" r="10.9" fill="none" stroke="#baf790" stroke-width="3.2"/>
+    <path d="M26.4 26.4 32 32" stroke="#baf790" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M14 23v-3m4.5 3v-6m4.5 6v-9" stroke="#baf790" stroke-width="2.8" stroke-linecap="round"/>
+  </svg><b>QuotaLens</b><span>Lite</span></div>
+  <span class="grow"></span>
+  <button id="devices" class="quiet" data-action="devices"><i data-icon="devices"></i><span id="source">本机</span><i data-icon="down"></i></button>
+  <button id="refresh" data-action="refresh" title="重新读取本机记录 (F5)"><i data-icon="refresh"></i>刷新</button>
+  <button id="share" class="primary" data-action="share" disabled><i data-icon="share"></i>分享战报</button>
+</div></header>
+<main class="wrap">
+  <div class="periodbar row">
+    <div><h1>Codex 用量</h1><div id="dates" class="caption"></div></div>
+    <div class="grow"></div>
+    <div id="periods" class="segments" role="group" aria-label="统计时段"></div>
+  </div>
+  <div id="sources"></div>
+  <div id="notice"></div>
+  <div id="report" aria-live="polite"><div class="empty"><div class="pulse"></div>正在整理这台电脑上的用量记录…</div></div>
+  <footer class="row">
+    <button class="text" data-action="privacy"><i data-icon="lock"></i>仅本地统计</button>
+    <span id="readtime"></span>
+    <div class="grow"></div>
+    <button class="text" data-action="pricing">计价说明</button>
+    <span class="sep"></span>
+    <span>v1.0.0</span>
+    <button class="text" data-action="updates" title="在系统浏览器打开 GitHub 发布页">检查更新<i data-icon="external"></i></button>
+  </footer>
+</main>
+<dialog id="modal" aria-labelledby="modal-title"><div id="panel"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>/* SCRIPTS */</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+/.cache/
+/out/
+.DS_Store
+Thumbs.db
+*.pdb
+*.log
+*.tmp
+*.local
+*.user
+*.app/
+*.dmg
+*.exe
+*.zip
+*.jsonl
+*.jsonl.zst
+*.sqlite*
+.env*
